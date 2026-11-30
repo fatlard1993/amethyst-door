@@ -42,6 +42,8 @@ A cluster is a community: everyone already grown into it has to accept the newco
 
 Amethyst Door registers its block and item models through Pandorical's content sync, and **requires Pandorical on the server**.
 
+A **Geode** action menu has **Grown with**, **Grow together** (picking who by face) and **Mend chests**, for `/geode who`, `/geode join` and `/geode mend`.
+
 **The Pandorical mod must be installed client-side** to see the door rendered. Without it the door still works - it can be crafted, placed and walked through - but a connecting client does not see it correctly.
 
 ## Development

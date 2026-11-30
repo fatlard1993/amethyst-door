@@ -59,6 +59,17 @@ public class Main implements ModInitializer {
 			PandoricalApi.content().registerItem(MOD_ID + ":amethyst_door", new ItemRegistration()
 				.model(MOD_ID + ":item/amethyst_door"));
 			PandoricalApi.content().registerModAssets(MOD_ID);
+			// Growing together as a menu: who yours is grown with first, so the menu wears the
+			// budding crystal on the first page. Mend wears an anvil: it repairs. Growing asks the
+			// other cluster first, so one press cannot join anybody to anything.
+			java.util.List<justfatlard.pandorical.api.ActionMenuApi.Button> buttons = new java.util.ArrayList<>(java.util.List.of(
+				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:budding_amethyst", "Grown with", "geode who")));
+			// A Pandorical before 15.17 sends {player} as typed, so there asking stays a command.
+			if (PandoricalVersion.atLeast("15.17.0")) {
+				buttons.add(justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:player_head", "Grow together", "geode join {player}"));
+			}
+			buttons.add(justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:anvil", "Mend chests", "geode mend"));
+			PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":geode", "Geode", buttons);
 		}
 
 		Registry.register(BuiltInRegistries.BLOCK, AMETHYST_DOOR_ID, AMETHYST_DOOR);
