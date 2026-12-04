@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-"""Generate Amethyst Door's mod menu icon: the door, in the wall it opens.
+"""Generate Amethyst Door's mod menu icon: the door standing open in a calcite
+frame on dark ground, seen three-quarter from above the way a Minecraft
+inventory block is drawn, and through the doorway the inside of a geode rather
+than whatever is behind the frame: amethyst walls speckled with budding
+amethyst, buds on the wall, a cluster on the floor just inside, and the
+geode's purple light falling out of the doorway onto the ground.
 
-Basalt and calcite around amethyst is a geode read from the outside in, which is
-what is on the other side of the door. Colours are the vanilla blocks' own.
+The scene is a handful of boxes rendered isometrically with a depth buffer.
+The geode is a second scene in the same space, laid into the doorway, so it
+lines up with the frame as a room would. Every face is a real texture (the
+vanilla blocks, the mod's own door) at two screen pixels to the texel, sheared
+to the view, never resampled or smoothed; buds and clusters are drawn flat,
+as the game draws cross-model blocks in an inventory.
 
-Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the
-same script generated art approach as the rest of the suite. Deterministic:
-re-running produces identical bytes.
+Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
+the same script generated art approach as the rest of the suite.
+Deterministic: re-running produces identical bytes. Source pixels are read
+straight out of the vanilla Minecraft jar.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
+
 
 import glob
 import os
@@ -17,17 +28,15 @@ import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/amethyst-door-justfatlard/icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
 
 
 def minecraft_version():
-    """The version this mod targets, so the sprite is cut from the same jar the
+    """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
     path = os.path.join(HERE, "gradle.properties")
     if not os.path.exists(path):
@@ -191,41 +200,195 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-
-
-def amethyst():
-    """The block's own tones, darkest first: shadow, body, highlight."""
-    counts = Counter(px for row in vanilla("block/amethyst_block.png") for px in row if px[3])
-    tones = sorted((px for px, _ in counts.most_common(6)),
-                   key=lambda p: 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2])
-    return tones[0], tones[len(tones) // 2], tones[-1]
+def shade(px, factor):
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
 
 
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
+SIZE = 128
+S = 2                      # screen pixels per texture pixel, everywhere
+BLOCK = 16 * S
+TOP, LEFT, RIGHT = 1.0, 0.82, 0.6
+BG = (0x15, 0x12, 0x1C, 0xFF)
+RIM = (0x0B, 0x09, 0x10, 0xFF)
+PORTAL = (1, 2, 3, 255)    # marks the doorway; the geode is laid in there
+
+
+def mix(px, colour, t):
+    return tuple(int(px[i] + (colour[i] - px[i]) * t) for i in range(3)) + (px[3],)
+
+
+class Canvas:
+    """A 128px square in the isometric view of a Minecraft inventory block: x
+    runs down to the right, z down to the left, y up, one unit to a screen
+    pixel. Faces are textures at S screen pixels to the texel, sheared to the
+    view, never smoothed; a depth buffer sorts what hides what."""
+
+    def __init__(self, ox, oy, bg):
+        self.ox, self.oy = ox, oy
+        self.px = [[bg] * SIZE for _ in range(SIZE)]
+        self.depth = [[None] * SIZE for _ in range(SIZE)]
+
+    def screen(self, x, y, z):
+        return x - z + self.ox, (x + z) / 2 - y + self.oy
+
+    def put(self, sx, sy, d, colour):
+        if 0 <= sx < SIZE and 0 <= sy < SIZE and colour[3]:
+            if self.depth[sy][sx] is None or d >= self.depth[sy][sx]:
+                self.depth[sy][sx] = d
+                self.px[sy][sx] = colour
+
+    def box(self, x0, y0, z0, w, h, d, left, right=None, top=None, paint=None, light=1.0):
+        """A solid box from (x0, y0, z0), w along x, h up, d along z. left is
+        the texture of the face toward +z, right toward +x. paint(face, u, v,
+        colour) may change a face pixel; u, v are in units from the face's
+        top left as seen."""
+        right = right or left
+        top = top or left
+        x1, y1, z1 = x0 + w, y0 + h, z0 + d
+        xs = [x - z for x in (x0, x1) for z in (z0, z1)]
+        ys = [(x + z) / 2 - y for x in (x0, x1) for z in (z0, z1) for y in (y0, y1)]
+        for sy in range(int(min(ys)) + self.oy - 1, int(max(ys)) + self.oy + 2):
+            for sx in range(min(xs) + self.ox - 1, max(xs) + self.ox + 1):
+                X = sx - self.ox + 0.5
+                Y = sy - self.oy + 0.5
+                s = 2 * (Y + y1)
+                x, z = (s + X) / 2, (s - X) / 2
+                if x0 <= x < x1 and z0 <= z < z1:
+                    self.face(sx, sy, x + y1 + z, top, x - x0, z - z0, TOP * light, paint, "top")
+                    continue
+                z = x1 - X
+                y = (x1 + z) / 2 - Y
+                if z0 <= z < z1 and y0 <= y < y1:
+                    self.face(sx, sy, x1 + y + z, right, z1 - z, y1 - y, RIGHT * light, paint, "right")
+                    continue
+                x = X + z1
+                y = (x + z1) / 2 - Y
+                if x0 <= x < x1 and y0 <= y < y1:
+                    self.face(sx, sy, x + y + z1, left, x - x0, y1 - y, LEFT * light, paint, "left")
+
+    def face(self, sx, sy, d, tex, u, v, light, paint, name):
+        u, v = int(u), int(v)
+        c = shade(tex[(v // S) % len(tex)][(u // S) % len(tex[0])], light)
+        if paint:
+            c = paint(name, u, v, c)
+        self.put(sx, sy, d, c)
+
+    def sprite(self, x, y, z, tex, light=1.0, outline=None):
+        """A cross-model block (a bud, a cluster) drawn the way the game draws
+        it in an inventory: flat, face on, standing on (x, y, z)."""
+        bx, by = self.screen(x, y, z)
+        w = len(tex[0]) * S
+        h = len(tex) * S
+        d = x + y + z
+        if outline:
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                for v in range(h):
+                    for u in range(w):
+                        if tex[v // S][u // S][3] > 128:
+                            self.put(int(bx - w // 2 + u) + dx, int(by - h + v) + dy, d - 0.5, outline)
+        for v in range(h):
+            for u in range(w):
+                px = tex[v // S][u // S]
+                if px[3] > 128:
+                    self.put(int(bx - w // 2 + u), int(by - h + v), d, shade(px, light))
+
+    def rimmed(self):
+        out = [row[:] for row in self.px]
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if self.depth[y][x] is not None:
+                    continue
+                if any(0 <= y + dy < SIZE and 0 <= x + dx < SIZE
+                       and self.depth[y + dy][x + dx] is not None
+                       for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                    out[y][x] = RIM
+        return out
+
+
+def mod_texture(name):
+    path = os.path.join(HERE, "src/main/resources/assets/amethyst-door-justfatlard/textures", name)
+    with open(path, "rb") as f:
+        return decode_png(f.read())
+
+
+def textures():
+    t = {n: vanilla("block/%s.png" % n)[:16] for n in (
+        "amethyst_block", "budding_amethyst", "amethyst_cluster", "large_amethyst_bud",
+        "medium_amethyst_bud", "small_amethyst_bud", "calcite", "smooth_basalt", "tuff")}
+    t["door"] = mod_texture("block/amethyst_door_top.png") + mod_texture("block/amethyst_door_bottom.png")
+    return t
+
+
+GLOW = (0xD6, 0x9C, 0xFF, 0xFF)
+FRAME = 6                  # the frame's depth, front to back
+BACK, SIDE = 20, -8        # how far behind the doorway the geode's walls stand
+WALL_LIGHT, CRYSTAL_LIGHT = 0.7, 1.3
+GROUND_LIGHT = 0.45
+
+
+def budding(t, blocks, light):
+    """A face paint that lays budding amethyst over the wall's blocks listed
+    by (column, row), the way a real geode wall is speckled with them."""
+    bud = t["budding_amethyst"]
+
+    def paint(face, u, v, c):
+        if face != "top" and (u // BLOCK, v // BLOCK) in blocks:
+            return shade(bud[(v // S) % 16][(u // S) % 16],
+                         (RIGHT if face == "right" else LEFT) * light)
+        return c
+    return paint
+
+
+def geode(t, ox, oy):
+    """The inside of a geode, in the same space as the doorway: its floor, the
+    wall behind and the wall to one side, all amethyst, buds on the wall and a
+    cluster standing on the floor just inside, lit brighter than the walls."""
+    g = Canvas(ox, oy, (0x3A, 0x22, 0x5C, 0xFF))
+    am = t["amethyst_block"]
+    g.box(-80, -BLOCK, -40, 80, BLOCK, 100, am, light=WALL_LIGHT)
+    g.box(-BACK - BLOCK, 0, -60, BLOCK, 128, 120, am, light=WALL_LIGHT,
+          paint=budding(t, {(1, 2), (3, 1), (2, 3)}, WALL_LIGHT))
+    g.box(-80, 0, SIDE - BLOCK, 80, 128, BLOCK, am, light=WALL_LIGHT,
+          paint=budding(t, {(1, 2), (2, 3)}, WALL_LIGHT))
+    for x, y, z, name in ((-BACK + 1, 34, 20, "medium_amethyst_bud"),
+                          (-BACK + 1, 20, 4, "small_amethyst_bud"),
+                          (-BACK + 4, 0, 34, "large_amethyst_bud"),
+                          (-6, 0, 14, "amethyst_cluster")):
+        g.sprite(x, y, z, t[name], CRYSTAL_LIGHT, outline=RIM)
+    return g
 
 
 def build_icon():
-    shadow, body, light = amethyst()
-    wall = [row[:] for row in vanilla("block/smooth_basalt.png")[:16]]
-    stone = vanilla("block/amethyst_block.png")[:16]
+    t = textures()
+    ox, oy = 70, 86
+    c = Canvas(ox, oy, BG)
+    cal = t["calcite"]
 
-    # A doorway cut through the wall, amethyst in the opening
-    for y in range(2, 16):
-        for x in range(5, 12):
-            wall[y][x] = stone[y][x]
-            if x in (5, 11) or y == 2:
-                wall[y][x] = light if x == 5 or y == 2 else shadow
+    def spill(face, u, v, colour):
+        """The geode's light falling out of the doorway onto the ground."""
+        x, z = u - 30, v - 40
+        if face == "top" and 8 <= z < 40 and FRAME <= x < FRAME + 40:
+            return mix(colour, GLOW, 0.5)
+        return colour
+    c.box(-30, -10, -40, 130, 10, 130, t["smooth_basalt"], paint=spill, light=GROUND_LIGHT)
+    # the frame: two posts and a lintel of calcite, a geode's white rind
+    c.box(0, 0, 0, FRAME, 64, 8, cal)
+    c.box(0, 0, 40, FRAME, 64, 8, cal)
+    c.box(0, 64, 0, FRAME, 8, 48, cal)
+    # the doorway: whatever shows through it is the geode
+    c.box(0, 0, 8, 1, 64, 32, cal, paint=lambda face, u, v, colour: PORTAL)
+    # the mod's own door, swung wide open on its far hinge
+    c.box(FRAME, 0, 5, BLOCK, 2 * BLOCK, 3, t["door"])
 
-    # The panel line and the handle, the two marks that say door rather than hole
-    for y in range(5, 14):
-        for x in range(7, 10):
-            if x in (7, 9) or y in (5, 13):
-                wall[y][x] = shadow
-    wall[9][10] = light
-    return scale(wall, 8)
+    inside = geode(t, ox, oy)
+    out = c.rimmed()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if out[y][x] == PORTAL:
+                out[y][x] = inside.px[y][x]
+    return out
 
 
 if __name__ == "__main__":
