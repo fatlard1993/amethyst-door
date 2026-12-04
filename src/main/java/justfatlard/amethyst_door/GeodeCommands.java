@@ -165,6 +165,9 @@ public final class GeodeCommands {
 			Ask ask = asks.get(player.getUUID());
 			if (ask != null && askId(ask).equals(noticeId)) asks.remove(player.getUUID());
 		});
+		// Singleplayer runs each world on a fresh server in the same JVM, and an ask's deadline is
+		// in the old world's game time.
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> asks.clear());
 	}
 
 	/**
