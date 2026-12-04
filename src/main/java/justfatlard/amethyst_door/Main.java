@@ -20,9 +20,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main implements ModInitializer {
 	public static final String MOD_ID = "amethyst-door-justfatlard";
+	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public static final Identifier AMETHYST_DOOR_ID = Identifier.fromNamespaceAndPath(MOD_ID, "amethyst_door");
 
@@ -112,6 +115,6 @@ public class Main implements ModInitializer {
 		// Separate from the commands, which are registered per world load: the answer handler is
 		// registered once, and registering it again each time would stack copies of it.
 		GeodeCommands.listen();
-		System.out.println("[" + MOD_ID + "] Loaded (server-side with Pandorical)");
+		LOGGER.info("Loaded (server-side with Pandorical)");
 	}
 }
