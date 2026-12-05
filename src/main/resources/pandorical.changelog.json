@@ -3,6 +3,11 @@
     "Six amethyst blocks make a door. Open it and you are inside a hollow geode of your own that nobody else can reach, and the door on the far side puts you back exactly where you left."
   ],
   "versions": {
+    "1.1.10": [
+      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
+      "A pending ask to grow geodes together is forgotten when the server stops, so it cannot carry into the next world.",
+      "A mod menu icon: the door standing open in a calcite frame, a geode's amethyst walls, buds and a cluster seen through the doorway, its purple light falling out onto the ground."
+    ],
     "1.1.9": [
       "A Geode action menu: Grown with, Grow together and Mend chests."
     ],
