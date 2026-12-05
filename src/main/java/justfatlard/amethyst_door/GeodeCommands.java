@@ -113,7 +113,15 @@ public final class GeodeCommands {
 				return fail(asker, name + " is grown into that cluster and is not here to be asked.");
 			}
 			members.add(there);
-			if (asks.containsKey(there.getUUID())) return fail(asker, "That cluster is already being asked. Wait for that to settle.");
+			Ask standing = asks.get(there.getUUID());
+			// An ask past its deadline is over whether or not the tray has said so yet: the tray
+			// runs on the wall clock and this on game time, and a lapsed ask that still held the
+			// cluster would stop anybody asking it again.
+			if (standing != null && standing.until < asker.level().getGameTime()) {
+				forget(asker, standing);
+				standing = null;
+			}
+			if (standing != null) return fail(asker, "That cluster is already being asked. Wait for that to settle.");
 		}
 
 		Set<UUID> waitingOn = ConcurrentHashMap.newKeySet();
