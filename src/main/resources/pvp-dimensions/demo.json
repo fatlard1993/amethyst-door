@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Gem Warden", "disguise": "minecraft:villager" },
     "name": "Amethyst Door",
     "icon": "amethyst-door-justfatlard:amethyst_door",
     "about": [
