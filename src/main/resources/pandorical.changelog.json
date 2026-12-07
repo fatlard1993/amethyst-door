@@ -3,6 +3,9 @@
     "Six amethyst blocks make a door. Open it and you are inside a hollow geode of your own that nobody else can reach, and the door on the far side puts you back exactly where you left."
   ],
   "versions": {
+    "1.1.12": [
+      "The demo's guide is Gem Warden as a villager, where npcd is installed."
+    ],
     "1.1.11": [
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "An ask to grow into a cluster that has run out no longer stops anybody asking that cluster again."
