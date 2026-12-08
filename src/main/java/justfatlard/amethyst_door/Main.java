@@ -4,6 +4,7 @@ import justfatlard.pandorical.api.BlockRegistration;
 import justfatlard.pandorical.api.ItemRegistration;
 import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,8 +15,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -77,6 +80,12 @@ public class Main implements ModInitializer {
 
 		Registry.register(BuiltInRegistries.BLOCK, AMETHYST_DOOR_ID, AMETHYST_DOOR);
 		Registry.register(BuiltInRegistries.ITEM, AMETHYST_DOOR_ID, AMETHYST_DOOR_ITEM);
+
+		// Vanilla's building blocks keep each door with its material, the iron door among the iron
+		// blocks, so this one sits with the amethyst block. Not in Redstone Blocks: redstone
+		// does not open it.
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output ->
+			output.insertAfter(Items.AMETHYST_BLOCK, AMETHYST_DOOR_ITEM));
 
 		// The geode is the room, not the furniture. Everything inside the hollow is the player's
 		// to do as they like with; the shell and the way out are not, which is what stops somebody
