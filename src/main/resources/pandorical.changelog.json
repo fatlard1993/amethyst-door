@@ -3,6 +3,9 @@
     "Six amethyst blocks make a door. Open it and you are inside a hollow geode of your own that nobody else can reach, and the door on the far side puts you back exactly where you left."
   ],
   "versions": {
+    "1.1.13": [
+      "The amethyst door is in the creative Building Blocks tab, straight after the amethyst block."
+    ],
     "1.1.12": [
       "The demo's guide is Gem Warden as a villager, where npcd is installed."
     ],
