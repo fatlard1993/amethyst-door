@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Relative;
 
+import net.minecraft.commands.CommandPermissionLevels;
 /**
  * Asking to grow your geode into somebody else's.
  *
@@ -81,13 +82,13 @@ public final class GeodeCommands {
 				.executes(context -> mend(context.getSource().getPlayerOrException())))
 			// The op's way through, for when somebody in the cluster cannot be reached to answer.
 			.then(Commands.literal("force")
-				.requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("geode", EntityArgument.player())
 					.then(Commands.argument("onto", EntityArgument.player())
 						.executes(context -> force(context.getSource(),
 							EntityArgument.getPlayer(context, "geode"), EntityArgument.getPlayer(context, "onto"))))))
 			.then(Commands.literal("regrow")
-				.requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("geode", EntityArgument.player())
 					.executes(context -> regrow(context.getSource(), EntityArgument.getPlayer(context, "geode"))))));
 	}

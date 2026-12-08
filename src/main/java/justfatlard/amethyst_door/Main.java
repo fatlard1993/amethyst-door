@@ -21,11 +21,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 public class Main implements ModInitializer {
 	public static final String MOD_ID = "amethyst-door-justfatlard";
 	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -38,7 +38,7 @@ public class Main implements ModInitializer {
 	public static final AmethystDoorBlock AMETHYST_DOOR = new AmethystDoorBlock(
 		BlockBehaviour.Properties.of()
 			.strength(1.5F, 6.0F)
-			.sound(SoundType.AMETHYST)
+			.sound(BlockSoundSets.AMETHYST_BLOCK)
 			.noOcclusion()
 			.setId(AMETHYST_DOOR_KEY)
 	);
