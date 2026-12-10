@@ -16,6 +16,8 @@ Everyone gets their own, and gets it the first time they open a door - it is cut
 
 The door inside is permanent and cannot be broken. Should it ever be missing all the same, the geode is cut again the next time its owner arrives or loads in, and they are stood on the floor in front of the door. An earlier build laid the floor, the door and the doorstep at the bottom of the outer skin, outside the geode, and this is what got everyone it stranded back out.
 
+**Not from a world that holds your things.** An amethyst door does not open in a world whose mod keeps your own things aside while you are there (a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, the [Learning Blocks](https://github.com/fatlard1993/learning-blocks) classroom, a [Minicraft](https://github.com/fatlard1993/minicraft) workshop or dream), nor while the server is holding you short of play (a password pen): it says so and you stay where you are. Leave that world its own way first. The same goes for a trip to your geode that another mod offers.
+
 **It returns you to where you were standing, not to where the door was.** The door you came in by is a block, and a block can be mined by somebody else while you are inside. Recording the doorstep rather than the doorframe is what stops that stranding anyone.
 
 ## Growing Together

@@ -119,6 +119,13 @@ public class Main implements ModInitializer {
 				if (entity instanceof ServerPlayer player) AmethystDoorBlock.rescue(level, player);
 			});
 
+		// The geodes as Pandorical's realms know them: a world of its own, with no traits. It holds
+		// nobody's things and keeps no edge, so the suite's other mods may name it and reach it.
+		justfatlard.pandorical.api.PandoricalApi.realms().register(justfatlard.pandorical.api.RealmApi.Realm.covering(
+			Identifier.fromNamespaceAndPath(MOD_ID, "geodes"),
+			Component.translatableWithFallback("amethyst-door-justfatlard.realm.geodes", "the geodes"),
+			java.util.Set.of(Pocket.DIMENSION)));
+
 		net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register(
 			(dispatcher, registry, environment) -> GeodeCommands.register(dispatcher));
 		// Separate from the commands, which are registered per world load: the answer handler is

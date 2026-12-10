@@ -2,5 +2,8 @@
     "block.amethyst-door-justfatlard.amethyst_door": "Amethyst Door",
 
     "amethyst-door-justfatlard.door.no_pocket": "The geode is not there. This server has not loaded the dimension it lives in.",
+    "amethyst-door-justfatlard.door.held": "The door will not open from %s. Leave it first.",
+    "amethyst-door-justfatlard.door.not_yet": "The door will not open for you yet.",
+    "amethyst-door-justfatlard.realm.geodes": "the geodes",
     "amethyst-door-justfatlard.geode.solid": "The geode does not give."
 }

@@ -1,5 +1,7 @@
 package justfatlard.amethyst_door;
 
+import justfatlard.pandorical.api.PandoricalApi;
+import justfatlard.pandorical.api.RealmApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A door that does not open.
@@ -53,8 +56,7 @@ public class AmethystDoorBlock extends DoorBlock {
 			return;
 		}
 
-		knock(level, door);
-		goIn(level, pocket, player);
+		if (goIn(level, pocket, player)) knock(level, door);
 	}
 
 	/**
@@ -81,13 +83,42 @@ public class AmethystDoorBlock extends DoorBlock {
 			player.sendSystemMessage(Component.literal("You have no geode yet. Go through an amethyst door first."));
 			return false;
 		}
-		goIn(level, pocket, player);
-		return true;
+		return goIn(level, pocket, player);
 	}
 
-	/** Remember the doorstep, build the geode if this is the first time or it lost its door, and go. */
-	private static void goIn(ServerLevel level, ServerLevel pocket, ServerPlayer player) {
+	/**
+	 * Why this player may not go into the geodes from where they stand, or null where they may. Not
+	 * from a world that holds their own things aside (an arena, the classroom, the workshop, a
+	 * dream): what they carry there is that world's, and the geode would let them walk off with it,
+	 * or come back to it with their own things still put aside. Not while they are held short of
+	 * play (a password pen). Nor across any edge Pandorical keeps shut.
+	 */
+	private static Component refusal(ServerPlayer player, ServerLevel pocket, BlockPos arrival) {
+		RealmApi.Realm here = PandoricalApi.realms().of(player.level().dimension());
+		if (here != null && here.has(RealmApi.Trait.HOLDS_PACK)) {
+			return Component.translatableWithFallback("amethyst-door-justfatlard.door.held",
+				"The door will not open from %s. Leave it first.", here.name());
+		}
+		if (PandoricalApi.isHeld(player)) {
+			return Component.translatableWithFallback("amethyst-door-justfatlard.door.not_yet", "The door will not open for you yet.");
+		}
+		return PandoricalApi.visits().teleportRefusal(player, pocket, Vec3.atBottomCenterOf(arrival));
+	}
+
+	/**
+	 * Remember the doorstep, build the geode if this is the first time or it lost its door, and go.
+	 *
+	 * @return false when the player may not go, having said why and changed nothing
+	 */
+	private static boolean goIn(ServerLevel level, ServerLevel pocket, ServerPlayer player) {
 		PocketVault vault = PocketVault.get(level.getServer());
+		// Asked of the site the player has or would be given, before anything is written down.
+		Component no = refusal(player, pocket, vault.hasPlot(player.getUUID())
+			? Pocket.siteOf(vault, player.getUUID()).arrival() : player.blockPosition());
+		if (no != null) {
+			player.sendSystemMessage(no);
+			return false;
+		}
 		boolean first = !vault.hasPlot(player.getUUID());
 		vault.plotFor(player.getUUID());
 		Pocket.Site mine = Pocket.siteOf(vault, player.getUUID());
@@ -101,8 +132,9 @@ public class AmethystDoorBlock extends DoorBlock {
 		if (first || !Pocket.hasDoor(pocket, mine)) Geode.build(pocket, Pocket.clusterOf(vault, player.getUUID()));
 
 		BlockPos arrival = mine.arrival();
-		player.teleportTo(pocket, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
-			java.util.Set.<Relative>of(), mine.arrivalYaw(), 0F, true);
+		PandoricalApi.visits().throughDoor(() -> player.teleportTo(pocket, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
+			java.util.Set.<Relative>of(), mine.arrivalYaw(), 0F, true));
+		return true;
 	}
 
 	/**
@@ -135,14 +167,16 @@ public class AmethystDoorBlock extends DoorBlock {
 			// Nowhere recorded, or the world it named is gone. Spawn is the one place that always
 			// exists, and being put there beats being left in a sealed room.
 			home = level.getServer().overworld();
+			ServerLevel spawnLevel = home;
 			BlockPos spawn = home.getRespawnData().pos();
-			player.teleportTo(home, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
-				java.util.Set.<Relative>of(), 0F, 0F, true);
+			PandoricalApi.visits().throughDoor(() -> player.teleportTo(spawnLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+				java.util.Set.<Relative>of(), 0F, 0F, true));
 			return;
 		}
 
-		player.teleportTo(home, doorstep.x(), doorstep.y(), doorstep.z(),
-			java.util.Set.<Relative>of(), doorstep.yaw(), doorstep.pitch(), true);
+		ServerLevel back = home;
+		PandoricalApi.visits().throughDoor(() -> player.teleportTo(back, doorstep.x(), doorstep.y(), doorstep.z(),
+			java.util.Set.<Relative>of(), doorstep.yaw(), doorstep.pitch(), true));
 	}
 
 	private static void knock(ServerLevel level, BlockPos pos) {
