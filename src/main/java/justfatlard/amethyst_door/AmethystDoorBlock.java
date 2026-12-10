@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -30,8 +31,18 @@ import net.minecraft.world.phys.Vec3;
  * door is. Only the hand on the handle does something else.
  */
 public class AmethystDoorBlock extends DoorBlock {
+	/** A stone door's in every way but its sound: a door takes its block sounds from its set, not its properties. */
+	static final BlockSetType AMETHYST = new BlockSetType(
+		BlockSetType.STONE.canOpenByHand(), BlockSetType.STONE.canOpenByWindCharge(),
+		BlockSetType.STONE.canButtonBeActivatedByArrows(), BlockSetType.STONE.pressurePlateSensitivity(),
+		BlockSoundSets.AMETHYST_BLOCK,
+		BlockSetType.STONE.doorClose(), BlockSetType.STONE.doorOpen(),
+		BlockSetType.STONE.trapdoorClose(), BlockSetType.STONE.trapdoorOpen(),
+		BlockSetType.STONE.pressurePlateClickOff(), BlockSetType.STONE.pressurePlateClickOn(),
+		BlockSetType.STONE.buttonClickOff(), BlockSetType.STONE.buttonClickOn());
+
 	public AmethystDoorBlock(Properties settings) {
-		super(BlockSetType.STONE, settings);
+		super(AMETHYST, settings);
 	}
 
 	@Override

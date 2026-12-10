@@ -13,7 +13,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.amethyst_door.gametest.SmokeTest",
 			"justfatlard.amethyst_door.gametest.CreativeTabPlacing",
-			"justfatlard.amethyst_door.gametest.HeldWorldDoor"
+			"justfatlard.amethyst_door.gametest.HeldWorldDoor",
+			"justfatlard.amethyst_door.gametest.StandInsSoundAlike"
 		]
 	},
 	"depends": {
