@@ -51,6 +51,7 @@ public class Main implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		justfatlard.pandorical.api.PandoricalApi.commandHelp().describe("/geode", "Grow your geode into another player's, or answer someone asking to grow into yours");
 		if (PandoricalApi.isAvailable()) {
 			PandoricalApi.content().registerBlock(MOD_ID + ":amethyst_door", new BlockRegistration()
 				.baseBlock("minecraft:iron_door")
