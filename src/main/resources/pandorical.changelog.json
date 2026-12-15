@@ -23,8 +23,7 @@
       "An ask to grow into a cluster that has run out no longer stops anybody asking that cluster again."
     ],
     "1.1.10": [
-      "A pending ask to grow geodes together is forgotten when the server stops, so it cannot carry into the next world.",
-      "A mod menu icon: the door standing open in a calcite frame, a geode's amethyst walls, buds and a cluster seen through the doorway, its purple light falling out onto the ground."
+      "A pending ask to grow geodes together is forgotten when the server stops, so it cannot carry into the next world."
     ],
     "1.1.9": [
       "A Geode action menu: Grown with, Grow together and Mend chests."
