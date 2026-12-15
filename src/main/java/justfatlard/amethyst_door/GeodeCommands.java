@@ -142,7 +142,7 @@ public final class GeodeCommands {
 			String onto = member == host ? "yours" : host.getGameProfile().name() + "\'s geode, in your cluster";
 			PandoricalApi.notices().offer(member, new NoticeApi.Notice(
 				askId(ask), NOTICE_KIND, "minecraft:amethyst_cluster",
-				who + " asks to grow their geode into " + onto + " - this cannot be undone"
+				who + " asks to grow their geode into " + onto + ": this cannot be undone"
 					+ (members.size() > 1 ? ", and everyone in the cluster has to agree" : ""),
 				List.of(new NoticeApi.Choice("accept", "minecraft:amethyst_shard", "Accept"),
 					new NoticeApi.Choice("deny", "minecraft:barrier", "Deny")),
