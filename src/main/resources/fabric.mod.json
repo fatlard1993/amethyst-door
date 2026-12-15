@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/amethyst-door"
+    "sources": "https://github.com/fatlard1993/amethyst-door",
+    "issues": "https://github.com/fatlard1993/amethyst-door/issues"
   },
   "license": "MIT",
   "icon": "assets/amethyst-door-justfatlard/icon.png",
