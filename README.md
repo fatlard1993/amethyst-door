@@ -4,7 +4,7 @@ Six amethyst blocks make a door. Place it anywhere, right-click it, and you are 
 
 ## Your Geode
 
-Everyone gets their own, and gets it the first time they open a door - it is cut then, and it stays cut. Layered the way a real geode is, outside in: basalt skin, calcite rind, amethyst you can actually see, some of it budding. What grows off it grows into the hollow and is shell too, bud and cluster alike: a cluster that could be broken over a budding block that could not would be a shard farm, and the geode is a room. A floor is laid across the bottom third, solid crystal from there down to the shell, because a sphere is a lovely shape to look at and an awful one to put a chest on. The door is set into the north wall, in a frame cut for it, and you arrive three blocks in front of it, facing into the room.
+Everyone gets their own, and gets it the first time they open a door: it is cut then, and it stays cut. Layered the way a real geode is, outside in: basalt skin, calcite rind, amethyst you can actually see, some of it budding. What grows off it grows into the hollow and is shell too, bud and cluster alike: a cluster that could be broken over a budding block that could not would be a shard farm, and the geode is a room. A floor is laid across the bottom third, solid crystal from there down to the shell, because a sphere is a lovely shape to look at and an awful one to put a chest on. The door is set into the north wall, in a frame cut for it, and you arrive three blocks in front of it, facing into the room.
 
 **The shell does not give.** Everything in the hollow above the floor is yours to break, place, flood or fill. Everything from the amethyst outwards is not, and neither is the floor, the sill under the door or the door itself, whoever you are: only creative mode gets through, for repairs. Something you have set into a hole in the floor is still yours. That is not a rule for its own sake: on the other side of the shell is empty space with no floor, and a hole in it is a hole somebody falls out of and cannot climb back into.
 
@@ -18,7 +18,7 @@ The door inside is permanent and cannot be broken. Should it ever be missing all
 
 ## Growing Together
 
-Geodes can grow into one another. `/geode join <player>` asks; their `/geode accept` grows your geode into theirs - partly inside their sphere, at a bearing and a height of its own, everything you built carried across - and the two rooms open into each other where the crystal walls meet. Each of you still has your own door into your own room; a grown geode's door is in the wall facing away from the one it grew onto. Any number can grow together.
+Geodes can grow into one another. `/geode join <player>` asks; their `/geode accept` grows your geode into theirs (partly inside their sphere, at a bearing and a height of its own, everything you built carried across), and the two rooms open into each other where the crystal walls meet. Each of you still has your own door into your own room; a grown geode's door is in the wall facing away from the one it grew onto. Any number can grow together.
 
 A cluster is a community: everyone already grown into it has to accept the newcomer, any one of them can `/geode deny`, and all of them must be online to be asked. An ask lapses after two minutes. Only a geode standing alone can go and join; one that others have grown onto stays where it is. Crystal that has grown together does not come apart, and the ask says so, with Accept and Deny to click.
 
