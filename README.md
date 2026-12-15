@@ -1,9 +1,5 @@
 # Amethyst Door
 
-A Fabric mod that adds a door of amethyst, and a geode of your own behind it.
-
-## What This Mod Does
-
 Six amethyst blocks make a door. Place it anywhere, right-click it, and you are inside a hollow amethyst geode that nobody else can reach. Build in it as you like. The door on the far side brings you back to the exact spot you left from.
 
 ## Your Geode
@@ -14,7 +10,7 @@ Everyone gets their own, and gets it the first time they open a door - it is cut
 
 ## The Way Back
 
-The door inside is permanent and cannot be broken. Should it ever be missing all the same, the geode is cut again the next time its owner arrives or loads in, and they are stood on the floor in front of the door. An earlier build laid the floor, the door and the doorstep at the bottom of the outer skin, outside the geode, and this is what got everyone it stranded back out.
+The door inside is permanent and cannot be broken. Should it ever be missing all the same, the geode is cut again the next time its owner arrives or loads in, and they are stood on the floor in front of the door.
 
 **Not from a world that holds your things.** An amethyst door does not open in a world whose mod keeps your own things aside while you are there (a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena, the [Learning Blocks](https://github.com/fatlard1993/learning-blocks) classroom, a [Minicraft](https://github.com/fatlard1993/minicraft) workshop or dream), nor while the server is holding you short of play (a password pen): it says so and you stay where you are. Leave that world its own way first. The same goes for a trip to your geode that another mod offers.
 
@@ -26,6 +22,8 @@ Geodes can grow into one another. `/geode join <player>` asks; their `/geode acc
 
 A cluster is a community: everyone already grown into it has to accept the newcomer, any one of them can `/geode deny`, and all of them must be online to be asked. An ask lapses after two minutes. Only a geode standing alone can go and join; one that others have grown onto stays where it is. Crystal that has grown together does not come apart, and the ask says so, with Accept and Deny to click.
 
+The same three are a **Geode** action menu: **Grown with**, **Grow together** (pick who by face) and **Mend chests**.
+
 | Command | Who | What |
 |---|---|---|
 | `/geode join <player>` | anyone | Ask to grow your geode into that player's |
@@ -33,25 +31,24 @@ A cluster is a community: everyone already grown into it has to accept the newco
 | `/geode deny` | anyone | Refuse it; nothing changes |
 | `/geode who` | anyone | Whose geodes yours is grown together with |
 | `/geode mend` | anyone | Put back together any double chest in your cluster that came apart |
-| `/geode force <geode> <onto>` | ops | Grow one player's geode into another's without asking anybody, for when somebody in a cluster cannot be reached to answer |
-| `/geode regrow <player>` | ops | Grow a geode that an earlier build left too far out to open into its cluster again, closer in, everything in it carried across |
 
-## One Dimension, Not One Each
+## For server owners
 
-"A pocket dimension each" is the feeling; a plot each is the implementation. Dimensions are registered when a server loads its data and not afterwards, so one per player would mean restarting the server before anybody could open their first door. Plots sit half a kilometre apart in an empty world, which is out of sight and out of reach of every other plot, and needs nothing of the sort.
+### Pandorical
 
-## Pandorical
+Amethyst Door registers its block and item models through Pandorical's content sync, and **requires Pandorical on the server**. Players need Pandorical on their client too: the door is a block of the mod's own, and a game without Pandorical cannot join a server that has it.
 
-Amethyst Door registers its block and item models through Pandorical's content sync, and **requires Pandorical on the server**.
+### Commands for ops
 
-A **Geode** action menu has **Grown with**, **Grow together** (picking who by face) and **Mend chests**, for `/geode who`, `/geode join` and `/geode mend`.
+| Command | What |
+|---|---|
+| `/geode force <geode> <onto>` | Grow one player's geode into another's without asking anybody, for when somebody in a cluster cannot be reached to answer |
+| `/geode regrow <player>` | Grow a geode that an earlier build left too far out to open into its cluster again, closer in, everything in it carried across |
 
-**The Pandorical mod must be installed client-side** to see the door rendered. Without it the door still works - it can be crafted, placed and walked through - but a connecting client does not see it correctly.
+### Development
 
-## Development
+Installing, the map of the source, why every geode shares one dimension, and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-Installing, the map of the source and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).
-
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
