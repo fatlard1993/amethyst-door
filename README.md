@@ -1,5 +1,7 @@
 # Amethyst Door
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/amethyst-door"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 Six amethyst blocks make a door. Place it anywhere, right-click it, and you are inside a hollow amethyst geode that nobody else can reach. Build in it as you like. The door on the far side brings you back to the exact spot you left from.
 
 ## Your Geode
