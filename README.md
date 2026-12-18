@@ -4,6 +4,8 @@
 
 Six amethyst blocks, crafted in a door's shape, make a door. Place it anywhere, right-click it, and you are inside a hollow amethyst geode that nobody else can reach. Build in it as you like. The door on the far side brings you back to the exact spot you left from.
 
+![Inside a geode: a hollow of amethyst walls stepping up round a flat crystal floor, with the amethyst door set into the far wall](screenshots/geode.jpg)
+
 ## Your Geode
 
 Everyone gets their own the first time they open a door, and it stays cut from then on. It is layered the way a real geode is, outside in: a basalt skin, a calcite rind, then amethyst you can actually see, some of it budding. The buds and clusters growing into the hollow are part of the shell too, so the geode is a room and not a shard farm. A floor of solid crystal is laid across the bottom third, because a sphere is a lovely shape to look at and an awful one to put a chest on. The door is set into the north wall, and you arrive three blocks in front of it, facing into the room.
