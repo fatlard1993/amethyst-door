@@ -16,7 +16,7 @@ Six amethyst blocks, crafted in a door's shape, make a door. Place it anywhere, 
 
 ## Learn more
 
-- [Your geode, and the way back](docs/your-geode.md): how a geode is layered, what you may build and break in it, the door inside, and where it returns you.
+- [Your geode, and the way back](docs/your-geode.md): how a geode is layered, what you may build and break in it, the door inside, where it returns you, and going there from TP Me Plz's menu.
 - [Growing Together](docs/growing-together.md): joining geodes into a cluster, who has to accept, and the `/geode` commands.
 
 ## For server owners
