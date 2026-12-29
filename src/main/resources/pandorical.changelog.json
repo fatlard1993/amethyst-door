@@ -4,6 +4,10 @@
     "Six amethyst blocks make a door. Open it and you are inside a hollow geode of your own that nobody else can reach, and the door on the far side puts you back exactly where you left."
   ],
   "versions": {
+    "1.1.22": [
+      "Coming back to a flying ship that was put away while you were in your geode, you get your feet back in a moment instead of floating for ten seconds.",
+      "Coming back from your geode to a ship that was moored when you went in, you are set down on the same spot aboard, wherever she has gone since."
+    ],
     "1.1.21": [
       "Coming back from your geode to the deck of a flying ship, you are set down on the same spot aboard, wherever the ship has sailed to, and never dropped into the void.",
       "An amethyst door you hang inside your geode can be taken down again."
