@@ -19,6 +19,9 @@
       "justfatlard.amethyst_door.Main"
     ]
   },
+  "mixins": [
+    "amethyst-door.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "fabric-api": "${fabricApiVersion}",

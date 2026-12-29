@@ -167,6 +167,11 @@ public final class Pocket {
 		return false;
 	}
 
+	/** Whether nothing but a creative player's own hand may take this block: shell, floor or way out. */
+	public static boolean isKept(ServerLevel level, BlockPos pos) {
+		return level.dimension().equals(DIMENSION) && !level.getBlockState(pos).isAir() && (isShell(level, pos) || isWayOut(level, pos));
+	}
+
 	/** Whether this geode's way out is standing where it should be. */
 	public static boolean hasDoor(ServerLevel level, Site site) {
 		return level.getBlockState(site.door()).getBlock() instanceof AmethystDoorBlock;

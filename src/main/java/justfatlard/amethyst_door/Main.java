@@ -111,6 +111,8 @@ public class Main implements ModInitializer {
 			return false;
 		});
 
+		PandoricalApi.blasts().protect(Pocket::isKept);
+
 		// Anyone loading into the pocket whose geode has lost its door gets it cut again and is
 		// stood on the floor. Cheap: a block read per player load in one dimension.
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(

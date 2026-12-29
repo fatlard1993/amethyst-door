@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "justfatlard.amethyst_door.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"ShellStaysMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

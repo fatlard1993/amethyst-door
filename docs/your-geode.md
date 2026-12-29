@@ -4,7 +4,7 @@
 
 Everyone gets their own the first time they open a door, and it stays cut from then on. It is layered the way a real geode is, outside in: a basalt skin, a calcite rind, then amethyst you can actually see, some of it budding. The buds and clusters growing into the hollow are part of the shell too, so the geode is a room and not a shard farm. A floor of solid crystal is laid across the bottom third, because a sphere is a lovely shape to look at and an awful one to put a chest on. The door is set into the north wall, and you arrive three blocks in front of it, facing into the room.
 
-**The shell does not give.** Above the floor, the hollow is yours to break, place, flood or fill. The amethyst and everything outside it, the floor, the sill under the door and the door you came in by are not, whoever you are: only creative mode gets through, for repairs. A block you set into a hole in the floor is still yours, and so is any other amethyst door you hang in there. Outside the shell is empty space with no floor, and a hole in it is one somebody falls out of and cannot climb back into.
+**The shell does not give.** Above the floor, the hollow is yours to break, place, flood or fill. The amethyst and everything outside it, the floor, the sill under the door and the door you came in by are not, whoever you are: only creative mode gets through, for repairs. An explosion leaves them standing and a piston does not move them. A block you set into a hole in the floor is still yours, and so is any other amethyst door you hang in there. Outside the shell is empty space with no floor, and a hole in it is one somebody falls out of and cannot climb back into.
 
 ## The Way Back
 
