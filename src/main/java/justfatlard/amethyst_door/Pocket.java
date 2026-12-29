@@ -155,6 +155,18 @@ public final class Pocket {
 		return !floor || Geode.laid(level.getBlockState(pos));
 	}
 
+	/**
+	 * Whether this is either half of a geode's own way out. An amethyst door somebody hung in
+	 * their room besides leads out as well, but it is furniture, and theirs to take down again.
+	 */
+	public static boolean isWayOut(ServerLevel level, BlockPos pos) {
+		if (!level.dimension().equals(DIMENSION)) return false;
+		for (Site site : clusterOf(PocketVault.get(level.getServer()), plotAt(pos))) {
+			if (pos.equals(site.door()) || pos.equals(site.door().above())) return true;
+		}
+		return false;
+	}
+
 	/** Whether this geode's way out is standing where it should be. */
 	public static boolean hasDoor(ServerLevel level, Site site) {
 		return level.getBlockState(site.door()).getBlock() instanceof AmethystDoorBlock;

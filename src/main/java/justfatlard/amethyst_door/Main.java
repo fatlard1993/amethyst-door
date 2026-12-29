@@ -100,8 +100,7 @@ public class Main implements ModInitializer {
 
 			// What grows off the shell is the shell, cluster included: a harvestable cluster on a
 			// budding block that cannot be broken is a shard farm, and the geode is a room.
-			boolean shell = (level instanceof ServerLevel serverLevel && Pocket.isShell(serverLevel, pos))
-				|| state.getBlock() instanceof AmethystDoorBlock
+			boolean shell = (level instanceof ServerLevel serverLevel && (Pocket.isShell(serverLevel, pos) || Pocket.isWayOut(serverLevel, pos)))
 				|| state.is(Blocks.SMALL_AMETHYST_BUD) || state.is(Blocks.MEDIUM_AMETHYST_BUD)
 				|| state.is(Blocks.LARGE_AMETHYST_BUD) || state.is(Blocks.AMETHYST_CLUSTER);
 			if (!shell) return true;
