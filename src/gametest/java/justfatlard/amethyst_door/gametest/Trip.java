@@ -1,5 +1,6 @@
 package justfatlard.amethyst_door.gametest;
 
+import justfatlard.amethyst_door.AmethystDoorBlock;
 import justfatlard.amethyst_door.Pocket;
 import justfatlard.amethyst_door.PocketVault;
 import net.minecraft.core.BlockPos;
@@ -22,6 +23,12 @@ final class Trip {
 
 	static void put(ServerPlayer player, ServerLevel level, Vec3 at) {
 		player.teleportTo(level, at.x, at.y, at.z, Set.of(), 0, 0, true);
+	}
+
+	/** Into a geode of their own, given to them if they had none yet. */
+	static void in(ServerPlayer player) {
+		PocketVault.get(player.level().getServer()).plotFor(player.getUUID());
+		check(AmethystDoorBlock.visit(player), "the trip in was refused");
 	}
 
 	/** A right-click on the door inside their own geode. */

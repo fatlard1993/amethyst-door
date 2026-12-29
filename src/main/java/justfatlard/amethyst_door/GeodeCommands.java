@@ -298,13 +298,15 @@ public final class GeodeCommands {
 			return 0;
 		}
 
+		List<Pocket.Site> before = Pocket.clusterOf(vault, plot);
 		vault.settle(owner.getUUID(), plot, centre.subtract(Pocket.centreOf(plot)), awayFrom(onto.centre(), centre));
 		List<Pocket.Site> grown = Pocket.clusterOf(vault, plot);
-		// Carried before anything is cut: the old sphere and the new overlap, and cutting the new
+		// Taken up before anything is cut: the old sphere and the new overlap, and cutting the new
 		// shell first would cut it straight through the room on its way across.
-		Geode.moveHollow(pocket, was.centre(), centre);
+		Geode.Load room = Geode.takeUp(pocket, was.centre());
 		Geode.clearStale(pocket, was, grown);
-		Geode.build(pocket, grown);
+		Geode.build(pocket, grown, before);
+		Geode.setDown(pocket, room, centre);
 
 		if (owner.level().dimension().equals(Pocket.DIMENSION)) {
 			Pocket.Site now = Pocket.siteOf(vault, owner.getUUID());
@@ -339,9 +341,8 @@ public final class GeodeCommands {
 		Direction doorSide = awayFrom(onto.centre(), centre);
 		vault.settle(asker.getUUID(), plot, centre.subtract(Pocket.centreOf(plot)), doorSide);
 		List<Pocket.Site> grown = Pocket.clusterOf(vault, plot);
-		Geode.build(pocket, grown);
-		Geode.moveHollow(pocket, was.centre(), centre);
-		Geode.build(pocket, grown);
+		Geode.build(pocket, grown, cluster);
+		Geode.setDown(pocket, Geode.takeUp(pocket, was.centre()), centre);
 
 		Pocket.Site now = Pocket.siteOf(vault, asker.getUUID());
 		if (asker.level().dimension().equals(Pocket.DIMENSION)) {

@@ -138,12 +138,18 @@ public class AmethystDoorBlock extends DoorBlock {
 
 		// Cut once, or cut again if the way out is not where it should be: a geode without its
 		// door is a geode somebody is going to be stuck in.
-		if (first || !Pocket.hasDoor(pocket, mine)) Geode.build(pocket, Pocket.clusterOf(vault, player.getUUID()));
+		if (first || !Pocket.hasDoor(pocket, mine)) cutAgain(pocket, vault, player);
 
 		BlockPos arrival = mine.arrival();
 		PandoricalApi.visits().throughDoor(() -> player.teleportTo(pocket, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
 			java.util.Set.<Relative>of(), mine.arrivalYaw(), 0F, true));
 		return true;
+	}
+
+	/** The player's cluster cut where it already stands, its rooms the rooms they were. */
+	private static void cutAgain(ServerLevel pocket, PocketVault vault, ServerPlayer player) {
+		var cluster = Pocket.clusterOf(vault, player.getUUID());
+		Geode.build(pocket, cluster, cluster);
 	}
 
 	/**
@@ -161,7 +167,7 @@ public class AmethystDoorBlock extends DoorBlock {
 		Pocket.Site mine = Pocket.siteOf(vault, player.getUUID());
 		if (Pocket.hasDoor(pocket, mine)) return;
 
-		Geode.build(pocket, Pocket.clusterOf(vault, player.getUUID()));
+		cutAgain(pocket, vault, player);
 		BlockPos arrival = mine.arrival();
 		player.teleportTo(pocket, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
 			java.util.Set.<Relative>of(), mine.arrivalYaw(), 0F, true);

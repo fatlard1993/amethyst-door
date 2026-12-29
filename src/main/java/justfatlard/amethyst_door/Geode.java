@@ -29,8 +29,8 @@ import net.minecraft.world.phys.AABB;
  * hollow if it is above the floor inside any of them, floor if it is inside any of them below
  * that, and shell if it is inside any skin and neither of those. Cut one at a time, each would
  * wall the others up. Cutting again is safe: shell and floor are rewritten to what they should
- * be, and anything an owner built in a hollow stays - only shell stone standing where hollow
- * now belongs, where a new neighbour has opened a window into a room, is cleared.
+ * be, and anything an owner built in a hollow stays, amethyst and calcite too - only stone where
+ * shell stood before, and a new neighbour has opened a window into a room, is cleared.
  */
 public final class Geode {
 	private Geode() {}
@@ -48,8 +48,13 @@ public final class Geode {
 		return STONE.contains(state.getBlock());
 	}
 
-	/** Cut every geode of this cluster, doors and all. */
-	public static void build(ServerLevel level, List<Pocket.Site> cluster) {
+	/**
+	 * Cut every geode of this cluster, doors and all.
+	 *
+	 * @param before the cluster as it stood when this ground was last cut: stone in what was a room
+	 *     then was put there by its owner, and only where a room is new is it shell
+	 */
+	public static void build(ServerLevel level, List<Pocket.Site> cluster, List<Pocket.Site> before) {
 		if (cluster.isEmpty()) return;
 		int reach = Pocket.OUTER_RADIUS + 1;
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -74,9 +79,11 @@ public final class Geode {
 						BlockState have = level.getBlockState(at);
 						if (want.isAir()) {
 							// Hollow: only stone the cutter laid gives way to it.
-							if (STONE.contains(have.getBlock())) level.setBlock(at, want, Block.UPDATE_CLIENTS);
+							if (laid(have) && before.stream().noneMatch(old -> old.insideHollow(at))) level.setBlock(at, want, Block.UPDATE_CLIENTS);
 							continue;
 						}
+						// Set into a hole in a floor, it is its owner's, as Pocket.isShell has it.
+						if (!have.isAir() && !laid(have) && before.stream().anyMatch(old -> old.insideAmethyst(at))) continue;
 						level.setBlock(at, want, Block.UPDATE_CLIENTS);
 					}
 				}
@@ -166,21 +173,33 @@ public final class Geode {
 		}
 	}
 
+	private record Carried(BlockPos offset, BlockState state, CompoundTag kept) {}
+
+	/** What stood in a hollow, taken up and not yet set down. */
+	public static final class Load {
+		private final BlockPos from;
+		private final List<Carried> pieces = new java.util.ArrayList<>();
+
+		private Load(BlockPos from) {
+			this.from = from;
+		}
+	}
+
 	/**
-	 * Carry everything in a hollow to another, block for block, chests and their contents with
-	 * it, and whatever was living or hanging in there. The old hollow is left bare. A block that
-	 * would land on a neighbour's building or on somebody standing there drops as items instead.
+	 * Take up everything in a hollow, block for block, chests and their contents with it, to be
+	 * {@link #setDown} in another. The old hollow is left bare.
 	 *
-	 * <p>Read whole, then written, then cleared, with no shape updates anywhere in it. Done a
-	 * block at a time it took double chests apart: clearing one half told the other its partner
-	 * had gone, vanilla made it a single on the spot, and a single is what then got carried.
+	 * <p>In two halves so the new room can be cut in between. The two can overlap, and a room set
+	 * down first would have its own amethyst cleared as the shell it stands in the place of.
+	 *
+	 * <p>Read whole, then cleared, with no shape updates anywhere in it. Done a block at a time it
+	 * took double chests apart: clearing one half told the other its partner had gone, vanilla made
+	 * it a single on the spot, and a single is what then got carried.
 	 */
-	public static void moveHollow(ServerLevel level, BlockPos from, BlockPos to) {
+	public static Load takeUp(ServerLevel level, BlockPos from) {
 		int r = Pocket.INNER_RADIUS;
 		int floorAbove = -Pocket.FLOOR_DROP + 1;
-		int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-		record Carried(BlockPos offset, BlockState state, CompoundTag kept) {}
-		List<Carried> carried = new java.util.ArrayList<>();
+		Load load = new Load(from);
 
 		for (int x = -r; x <= r; x++) {
 			for (int y = floorAbove; y <= r; y++) {
@@ -190,18 +209,26 @@ public final class Geode {
 					BlockState state = level.getBlockState(src);
 					if (state.isAir()) continue;
 					BlockEntity entity = level.getBlockEntity(src);
-					carried.add(new Carried(new BlockPos(x, y, z), state,
+					load.pieces.add(new Carried(new BlockPos(x, y, z), state,
 						entity == null ? null : entity.saveWithFullMetadata(level.registryAccess())));
 				}
 			}
 		}
-
-		for (Carried piece : carried) {
+		for (Carried piece : load.pieces) {
 			BlockPos src = from.offset(piece.offset());
 			level.removeBlockEntity(src);
-			level.setBlock(src, Blocks.AIR.defaultBlockState(), quiet);
+			level.setBlock(src, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
-		for (Carried piece : carried) {
+		return load;
+	}
+
+	/**
+	 * Set down in a hollow already cut what was taken up from another, and bring whatever was living
+	 * or hanging there. A block that would land on a neighbour's building or on somebody standing
+	 * there drops as items instead.
+	 */
+	public static void setDown(ServerLevel level, Load load, BlockPos to) {
+		for (Carried piece : load.pieces) {
 			BlockPos dst = to.offset(piece.offset());
 			BlockEntity moved = piece.kept() == null ? null
 				: BlockEntity.loadStatic(dst, piece.state(), piece.kept(), level.registryAccess());
@@ -209,12 +236,12 @@ public final class Geode {
 				dropCarried(level, dst, piece.state(), moved);
 				continue;
 			}
-			level.setBlock(dst, piece.state(), quiet);
+			level.setBlock(dst, piece.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			if (moved != null) level.setBlockEntity(moved);
 		}
 
-		AABB hollow = new AABB(from).inflate(r);
-		BlockPos shift = to.subtract(from);
+		AABB hollow = new AABB(load.from).inflate(Pocket.INNER_RADIUS);
+		BlockPos shift = to.subtract(load.from);
 		for (Entity entity : level.getEntities((Entity) null, hollow, e -> !(e instanceof Player))) {
 			entity.teleportTo(level, entity.getX() + shift.getX(), entity.getY() + shift.getY(),
 				entity.getZ() + shift.getZ(), Set.of(), entity.getYRot(), entity.getXRot(), false);
@@ -223,12 +250,10 @@ public final class Geode {
 
 	/**
 	 * Whether a carried block would land on something: where the hollow it is carried into
-	 * overlaps a neighbour's room, that room's own building, or somebody standing in it. Shell
-	 * stone does not count, since the cutter clears it from any hollow anyway.
+	 * overlaps a neighbour's room, that room's own building, or somebody standing in it.
 	 */
 	private static boolean inTheWay(ServerLevel level, BlockPos dst, BlockState carried) {
-		BlockState there = level.getBlockState(dst);
-		if (!there.isAir() && !laid(there)) return true;
+		if (!level.getBlockState(dst).isAir()) return true;
 		return !carried.getCollisionShape(level, dst).isEmpty()
 			&& !level.getEntitiesOfClass(Player.class, new AABB(dst)).isEmpty();
 	}
