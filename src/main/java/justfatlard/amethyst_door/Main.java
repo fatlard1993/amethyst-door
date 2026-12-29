@@ -132,6 +132,7 @@ public class Main implements ModInitializer {
 		// Separate from the commands, which are registered per world load: the answer handler is
 		// registered once, and registering it again each time would stack copies of it.
 		GeodeCommands.listen();
+		WayBack.register();
 		LOGGER.info("Loaded (server-side with Pandorical)");
 	}
 }

@@ -28,17 +28,29 @@ public final class PocketVault extends SavedData {
 	 * <p>The player's own position, deliberately, not the door's. The door is a block somebody
 	 * else can mine while you are inside, and coming out of a permanent exit into a hole where
 	 * the world used to be is the one way this could strand somebody.
+	 *
+	 * @param aboard the ship whose deck it is, for one that is: the rest is then where that spot was last seen
 	 */
 	public record Doorstep(ResourceKey<Level> dimension, double x, double y, double z,
-			float yaw, float pitch) {
+			float yaw, float pitch, java.util.Optional<Aboard> aboard) {
 		static final Codec<Doorstep> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(Doorstep::dimension),
 			Codec.DOUBLE.fieldOf("x").forGetter(Doorstep::x),
 			Codec.DOUBLE.fieldOf("y").forGetter(Doorstep::y),
 			Codec.DOUBLE.fieldOf("z").forGetter(Doorstep::z),
 			Codec.FLOAT.fieldOf("yaw").forGetter(Doorstep::yaw),
-			Codec.FLOAT.fieldOf("pitch").forGetter(Doorstep::pitch)
+			Codec.FLOAT.fieldOf("pitch").forGetter(Doorstep::pitch),
+			Aboard.CODEC.optionalFieldOf("aboard").forGetter(Doorstep::aboard)
 		).apply(instance, Doorstep::new));
+	}
+
+	/** A spot on a ship: the ship, and where on her it is from where she stands, with her heading taken out. */
+	public record Aboard(UUID ship, net.minecraft.world.phys.Vec3 spot, float yaw) {
+		static final Codec<Aboard> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			UUIDUtil.CODEC.fieldOf("ship").forGetter(Aboard::ship),
+			net.minecraft.world.phys.Vec3.CODEC.fieldOf("spot").forGetter(Aboard::spot),
+			Codec.FLOAT.fieldOf("yaw").forGetter(Aboard::yaw)
+		).apply(instance, Aboard::new));
 	}
 
 	/** Where a player's geode stands within their plot, and which wall its door is in. */
@@ -136,6 +148,15 @@ public final class PocketVault extends SavedData {
 	public void rememberDoorstep(UUID player, Doorstep doorstep) {
 		this.doorsteps.put(player, doorstep);
 		this.setDirty();
+	}
+
+	/** Everybody's doorstep that is on a ship. */
+	Map<UUID, Doorstep> aboard() {
+		Map<UUID, Doorstep> found = new HashMap<>();
+		this.doorsteps.forEach((player, step) -> {
+			if (step.aboard().isPresent()) found.put(player, step);
+		});
+		return found;
 	}
 
 	private static PocketVault fromStored(Stored stored) {

@@ -134,9 +134,7 @@ public class AmethystDoorBlock extends DoorBlock {
 		vault.plotFor(player.getUUID());
 		Pocket.Site mine = Pocket.siteOf(vault, player.getUUID());
 
-		vault.rememberDoorstep(player.getUUID(), new PocketVault.Doorstep(
-			level.dimension(), player.getX(), player.getY(), player.getZ(),
-			player.getYRot(), player.getXRot()));
+		vault.rememberDoorstep(player.getUUID(), WayBack.doorstep(player, level));
 
 		// Cut once, or cut again if the way out is not where it should be: a geode without its
 		// door is a geode somebody is going to be stuck in.
@@ -169,25 +167,13 @@ public class AmethystDoorBlock extends DoorBlock {
 			java.util.Set.<Relative>of(), mine.arrivalYaw(), 0F, true);
 	}
 
-	/** Out: back to the spot they were standing on, whatever has happened to the door since. */
+	/** Out: back to the spot they were standing on, or by it, whatever has happened to the door since. */
 	private static void leave(ServerLevel level, ServerPlayer player) {
 		PocketVault.Doorstep doorstep = PocketVault.get(level.getServer()).doorstepOf(player.getUUID());
 
 		ServerLevel home = doorstep == null ? null : level.getServer().getLevel(doorstep.dimension());
-		if (home == null) {
-			// Nowhere recorded, or the world it named is gone. Spawn is the one place that always
-			// exists, and being put there beats being left in a sealed room.
-			home = level.getServer().overworld();
-			ServerLevel spawnLevel = home;
-			BlockPos spawn = home.getRespawnData().pos();
-			PandoricalApi.visits().throughDoor(() -> player.teleportTo(spawnLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
-				java.util.Set.<Relative>of(), 0F, 0F, true));
-			return;
-		}
-
-		ServerLevel back = home;
-		PandoricalApi.visits().throughDoor(() -> player.teleportTo(back, doorstep.x(), doorstep.y(), doorstep.z(),
-			java.util.Set.<Relative>of(), doorstep.yaw(), doorstep.pitch(), true));
+		if (home == null) WayBack.toSpawn(player);
+		else WayBack.lead(player, home, doorstep);
 	}
 
 	private static void knock(ServerLevel level, BlockPos pos) {

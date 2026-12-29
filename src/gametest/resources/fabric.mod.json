@@ -15,7 +15,9 @@
 			"justfatlard.amethyst_door.gametest.CreativeTabPlacing",
 			"justfatlard.amethyst_door.gametest.HeldWorldDoor",
 			"justfatlard.amethyst_door.gametest.StandInsSoundAlike",
-			"justfatlard.amethyst_door.gametest.Showcase"
+			"justfatlard.amethyst_door.gametest.Showcase",
+			"justfatlard.amethyst_door.gametest.BackAboardShip",
+			"justfatlard.amethyst_door.gametest.NoGroundToReturnTo"
 		]
 	},
 	"depends": {
