@@ -28,7 +28,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where the way out sets somebody down. The spot they left from, where it still holds them; else
- * the nearest ground to it. The deck of a ship under sail is no block of the world's: the ship is
+ * the nearest ground to it. A ship may be moored when they go in and gone when they come out, and
+ * the deck of a ship under sail is no block of the world's: the ship is
  * read from disk some while after her deck is stood on, and until then there is only the fall. She
  * may have sailed on besides. So a spot on her is kept as a spot on her, and followed for as long as
  * she is loaded; whoever comes back to it is held there, without weight, until she is under them;
@@ -117,9 +118,9 @@ final class WayBack {
 				at.subtract(her.position()).yRot((float) Math.toRadians(her.getYRot())), player.getYRot() - her.getYRot())));
 	}
 
-	/** The ship whose deck is under this spot: the one that, left out of the asking, leaves no deck there. */
+	/** The ship whose deck is under this spot, moored or under sail: at sea, the one that, left out of the asking, leaves no deck there. */
 	private static @Nullable Entity shipUnder(ServerLevel level, Vec3 at) {
-		if (!deckUnder(level, at)) return null;
+		if (!deckUnder(level, at)) return MooredShips.under(level, at, LONGEST_SHIP);
 		for (Entity entity : level.getEntities((Entity) null, new AABB(at, at).inflate(LONGEST_SHIP), e -> !(e instanceof LivingEntity) && e.getVehicle() == null)) {
 			if (StructureRegistry.INSTANCE.collisions(level, entity, under(at)).isEmpty()) return entity;
 		}

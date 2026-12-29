@@ -14,7 +14,7 @@ The door inside is permanent and cannot be broken. Should it ever be missing all
 
 **It returns you to where you were standing, not to where the door was.** The door you came in by is a block, and somebody else can mine it while you are inside; going back to the doorstep rather than the doorframe means nobody is stranded.
 
-**Never into a fall.** Where the ground you left has gone, it sets you down on the nearest there is. If you left from the deck of a ship under sail, it brings you back to that spot aboard her, wherever she has sailed to since, and holds you there for the moment she takes to arrive under you. If she is gone for good, you are set down on the ground or water below, or at the world's spawn where there is only the void.
+**Never into a fall.** Where the ground you left has gone, it sets you down on the nearest there is. If you left from the deck of a [Big Boats](https://github.com/fatlard1993/big-boats) ship, moored or under sail, it brings you back to that spot aboard her, wherever she has gone since, and holds you there for the moment she takes to arrive under you. If she is gone for good, you are set down on the ground or water below, or at the world's spawn where there is only the void.
 
 ## From anywhere, with TP Me Plz
 

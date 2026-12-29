@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * Into the geode from a real ship flying over the End's void, and back aboard her: standing on her
  * deck, sitting on her cushion, with somebody still aboard to keep her loaded and with nobody, after she
- * has sailed on and turned, and with her gone for good.
+ * has sailed on and turned, moored when they went in and sailed off after, and with her gone for good.
  * SophiaDragon fell out of the world this way on 28 December.
  *
  * <p>Big Boats is loaded beside it with -Ptest.addMods, and reached by name, so that building this
@@ -163,6 +163,46 @@ public final class BackAboardShip implements FabricClientGameTest {
 					if (!ok) wrong.add(which + ": not back on the same spot aboard");
 				});
 			}
+			// In port when they went in: her deck is only blocks then, and somebody else sails her off.
+			for (boolean moored : new boolean[] {false, true}) {
+				String which = "she was moored, and sailed on" + (moored ? " to another mooring" : "");
+				session.onServer(server -> castOff(server));
+				context.waitTicks(20);
+				Vec3[] on = new Vec3[1];
+				session.onServer(server -> {
+					keepLoaded(server, true);
+					Entity ship = ship(server);
+					on[0] = spotOn(ship).subtract(ship.position()).yRot((float) Math.toRadians(ship.getYRot()));
+					moor(ship);
+					Trip.put(session.player(), server.getLevel(Level.END), aboard(ship, on[0]));
+				});
+				context.waitTicks(40);
+				Vec3[] left = new Vec3[1];
+				session.onServer(server -> {
+					left[0] = session.player().position();
+					Trip.check((boolean) call(ship(server), "isDocked", null, null), which + ": she is not in port: the test cannot tell");
+					Trip.check(left[0].distanceTo(aboard(ship(server), on[0])) < 1, which + ": they are not standing on her to begin with");
+					Trip.check(AmethystDoorBlock.visit(session.player()), which + ": the trip in was refused");
+				});
+				context.waitTicks(20);
+				session.onServer(server -> {
+					castOff(server);
+					sail(ship(server), 24, 90);
+				});
+				context.waitTicks(20);
+				if (moored) session.onServer(server -> moor(ship(server)));
+				context.waitTicks(20);
+				session.onServer(server -> Trip.leave(session.player()));
+				context.waitTicks(300);
+				session.onServer(server -> {
+					ServerPlayer player = session.player();
+					Vec3 want = aboard(ship(server), on[0]);
+					Trip.check(want.distanceTo(left[0]) > 8, which + ": she hardly moved: the test cannot tell");
+					boolean ok = player.level() == ship(server).level() && player.position().distanceTo(want) < 1.5 && !player.isNoGravity();
+					System.out.println("[amethyst-door test] " + which + ": went in at " + left[0] + ", back at " + player.position() + ", the same spot aboard is " + want + (ok ? ", aboard" : ", NOT ABOARD"));
+					if (!ok) wrong.add(which + ": not back on the same spot aboard");
+				});
+			}
 			// Broken up while they are inside: nothing to wait for, and never the void.
 			session.onServer(server -> castOff(server));
 			context.waitTicks(20);
@@ -190,9 +230,9 @@ public final class BackAboardShip implements FabricClientGameTest {
 		});
 	}
 
-	/** The End about the ship kept loaded, as somebody else aboard keeps it: she is put away the moment nobody is there. */
+	/** The End kept loaded all the way she sails here, as somebody else aboard keeps it: she is put away the moment nobody is there. */
 	private static void keepLoaded(MinecraftServer server, boolean kept) {
-		for (int x = (X - 64) >> 4; x <= (X + 96) >> 4; x++) for (int z = (Z - 64) >> 4; z <= (Z + 64) >> 4; z++) server.getLevel(Level.END).setChunkForced(x, z, kept);
+		for (int x = (X - 64) >> 4; x <= (X + 480) >> 4; x++) for (int z = (Z - 64) >> 4; z <= (Z + 64) >> 4; z++) server.getLevel(Level.END).setChunkForced(x, z, kept);
 	}
 
 	/** Under sail with a cow at the helm: read back from disk she docks herself, and a docked ship's deck is only blocks. */
@@ -209,6 +249,19 @@ public final class BackAboardShip implements FabricClientGameTest {
 			Trip.check(cow.startRiding(ship, true, false), "no second rider to keep her flying");
 		}
 		Trip.check(!(boolean) call(ship, "isDocked", null, null), "she would not cast off");
+	}
+
+	/** Nobody at her helm: she docks. */
+	private static void moor(Entity ship) {
+		for (Entity rider : List.copyOf(ship.getPassengers())) {
+			rider.stopRiding();
+			if (!(rider instanceof ServerPlayer)) rider.discard();
+		}
+		Trip.check((boolean) call(ship, "isDocked", null, null), "she would not dock");
+	}
+
+	private static Vec3 aboard(Entity ship, Vec3 spot) {
+		return ship.position().add(spot.yRot((float) -Math.toRadians(ship.getYRot())));
 	}
 
 	/** On her deck, away from her mast and seats. */
