@@ -137,6 +137,11 @@ final class WayBack {
 		return !StructureRegistry.INSTANCE.collisions(level, null, under(at)).isEmpty();
 	}
 
+	/** A ship put away while sailing docks as she goes, so she may come back from disk as blocks. Somebody without weight is never on the ground. */
+	private static boolean blocksUnder(ServerLevel level, ServerPlayer player) {
+		return level.getBlockCollisions(player, under(player.position())).iterator().hasNext();
+	}
+
 	private static AABB under(Vec3 at) {
 		return new AABB(at.x - 0.3, at.y - 1.5, at.z - 0.3, at.x + 0.3, at.y + 0.1, at.z + 0.3);
 	}
@@ -217,7 +222,7 @@ final class WayBack {
 			}
 			held.held++;
 			if (level.areEntitiesLoaded(ChunkPos.pack(BlockPos.containing(held.at)))) held.waited++;
-			held.there = player.onGround() || deckUnder(level, player.position()) ? held.there + 1 : 0;
+			held.there = player.onGround() || deckUnder(level, player.position()) || blocksUnder(level, player) ? held.there + 1 : 0;
 			if (held.there >= SETTLED) {
 				letGo(player);
 				held.since = 0;

@@ -122,6 +122,7 @@ public final class BackAboardShip implements FabricClientGameTest {
 				session.onServer(server -> aboard[0] = session.player().level().dimension().equals(Level.END) && session.player().getY() > TOP - 0.1);
 				boolean ok = low[0] > TOP - 1 && aboard[0] && !still[0];
 				System.out.println("[amethyst-door test] " + which + ": went in at " + left[0] + ", lowest after " + low[0] + " with her deck at " + TOP + ", held for " + held + " ticks" + (ok ? ", aboard" : ", NOT ABOARD"));
+				if (ok && held > 100) wrong.add(which + " was left floating for " + held + " ticks");
 				if (!ok) wrong.add(which + (low[0] <= TOP - 3 ? " fell off her into the void" : still[0] ? " is held still" : " is not back on her deck"));
 			}
 			// Somebody lost here is no longer aboard for what follows.
