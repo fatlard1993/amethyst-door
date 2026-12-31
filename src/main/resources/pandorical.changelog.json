@@ -4,6 +4,10 @@
     "Six amethyst blocks make a door. Open it and you are inside a hollow geode of your own that nobody else can reach, and the door on the far side puts you back exactly where you left."
   ],
   "versions": {
+    "1.1.23": [
+      "Amethyst, calcite and basalt you build with inside your geode stay when it is cut again or grows onto another.",
+      "An explosion or a piston inside a geode leaves its shell, its floor and its way out standing."
+    ],
     "1.1.22": [
       "Coming back to a flying ship that was put away while you were in your geode, you get your feet back in a moment instead of floating for ten seconds.",
       "Coming back from your geode to a ship that was moored when you went in, you are set down on the same spot aboard, wherever she has gone since."
