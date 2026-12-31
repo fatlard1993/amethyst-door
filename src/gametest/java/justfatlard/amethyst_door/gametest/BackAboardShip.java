@@ -28,7 +28,7 @@ import java.util.List;
  * Into the geode from a real ship flying over the End's void, and back aboard her: standing on her
  * deck, sitting on her cushion, with somebody still aboard to keep her loaded and with nobody, after she
  * has sailed on and turned, moored when they went in and sailed off after, and with her gone for good.
- * SophiaDragon fell out of the world this way on 28 December.
+ * A player fell out of the world this way.
  *
  * <p>Big Boats is loaded beside it with -Ptest.addMods, and reached by name, so that building this
  * mod does not need it. Without it there is no ship, and this says so and leaves.
