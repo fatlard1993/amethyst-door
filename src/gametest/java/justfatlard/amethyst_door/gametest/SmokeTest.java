@@ -1,8 +1,12 @@
 package justfatlard.amethyst_door.gametest;
 
+import justfatlard.amethyst_door.Main;
+import justfatlard.pandorical.gametest.CreativePlacing;
 import justfatlard.pandorical.gametest.Smoke;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Items;
 
 /**
  * This mod loads, its mixins bind, and a world comes up with it installed.
@@ -17,6 +21,10 @@ public final class SmokeTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		Smoke.run(context, "amethyst-door-justfatlard");
+		Smoke.run(context, "amethyst-door-justfatlard", session -> {
+			CreativePlacing.check(session, Main.MOD_ID)
+				.after(CreativeModeTabs.BUILDING_BLOCKS, Items.AMETHYST_BLOCK, Main.AMETHYST_DOOR_ITEM)
+				.verify();
+		});
 	}
 }
