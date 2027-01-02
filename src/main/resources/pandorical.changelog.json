@@ -4,6 +4,9 @@
     "Six amethyst blocks make a door. Open it and you are inside a hollow geode of your own that nobody else can reach, and the door on the far side puts you back exactly where you left."
   ],
   "versions": {
+    "1.1.24": [
+      "When geodes grow together, what stood where the rooms meet is packed in barrels on your own floor, and you are told."
+    ],
     "1.1.23": [
       "Amethyst, calcite and basalt you build with inside your geode stay when it is cut again or grows onto another.",
       "An explosion or a piston inside a geode leaves its shell, its floor and its way out standing."
