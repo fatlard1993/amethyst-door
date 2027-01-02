@@ -306,7 +306,7 @@ public final class GeodeCommands {
 		Geode.Load room = Geode.takeUp(pocket, was.centre());
 		Geode.clearStale(pocket, was, grown);
 		Geode.build(pocket, grown, before);
-		Geode.setDown(pocket, room, centre);
+		int barrels = Geode.setDown(pocket, room, Pocket.siteOf(vault, owner.getUUID()));
 
 		if (owner.level().dimension().equals(Pocket.DIMENSION)) {
 			Pocket.Site now = Pocket.siteOf(vault, owner.getUUID());
@@ -317,8 +317,15 @@ public final class GeodeCommands {
 		pocket.playSound(null, centre, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
 			net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.6F);
 		owner.sendSystemMessage(Component.literal("Your geode has grown closer in. The way through is where the crystal opens.").withStyle(ChatFormatting.LIGHT_PURPLE));
+		tellOfBarrels(owner, barrels);
 		source.sendSuccess(() -> Component.literal("Regrew " + name + "'s geode."), true);
 		return 1;
+	}
+
+	private static void tellOfBarrels(ServerPlayer owner, int barrels) {
+		if (barrels == 0) return;
+		owner.sendSystemMessage(Component.literal("What stood where the two rooms overlap is packed in " + (barrels == 1 ? "a barrel" : barrels + " barrels")
+			+ " on your floor.").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 
 	/** The growing itself, once everyone who had to agree has, or an op has said so. */
@@ -342,9 +349,9 @@ public final class GeodeCommands {
 		vault.settle(asker.getUUID(), plot, centre.subtract(Pocket.centreOf(plot)), doorSide);
 		List<Pocket.Site> grown = Pocket.clusterOf(vault, plot);
 		Geode.build(pocket, grown, cluster);
-		Geode.setDown(pocket, Geode.takeUp(pocket, was.centre()), centre);
-
 		Pocket.Site now = Pocket.siteOf(vault, asker.getUUID());
+		int barrels = Geode.setDown(pocket, Geode.takeUp(pocket, was.centre()), now);
+
 		if (asker.level().dimension().equals(Pocket.DIMENSION)) {
 			BlockPos arrival = now.arrival();
 			asker.teleportTo(pocket, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
@@ -355,6 +362,7 @@ public final class GeodeCommands {
 
 		String who = asker.getGameProfile().name();
 		asker.sendSystemMessage(Component.literal("Your geode has grown into " + host.getGameProfile().name() + "\'s. The way through is where the crystal opens.").withStyle(ChatFormatting.LIGHT_PURPLE));
+		tellOfBarrels(asker, barrels);
 		for (Pocket.Site site : grown) {
 			if (site.owner().equals(asker.getUUID())) continue;
 			ServerPlayer member = players.getPlayer(site.owner());

@@ -1,22 +1,37 @@
 package justfatlard.amethyst_door;
 
-import java.util.List;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * Cutting a cluster of geodes, once, or again.
@@ -142,7 +157,7 @@ public final class Geode {
 		BlockPos in = bottom.relative(out.getOpposite());
 		for (BlockPos old : new BlockPos[] {in, in.above()}) {
 			if (level.getBlockState(old).getBlock() instanceof AmethystDoorBlock) {
-				level.setBlock(old, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				level.setBlock(old, Blocks.AIR.defaultBlockState(), TAKEN_DOWN);
 			}
 		}
 
@@ -168,10 +183,14 @@ public final class Geode {
 			if (cluster.stream().anyMatch(site -> site.insideShell(at))) continue;
 			BlockState have = level.getBlockState(at);
 			if (laid(have) || have.getBlock() instanceof AmethystDoorBlock) {
-				level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				level.setBlock(at, Blocks.AIR.defaultBlockState(), TAKEN_DOWN);
 			}
 		}
 	}
+
+	private static final int BARREL = 27;
+	/** Without a word to the other half of a door, which would fall as an item on hearing of it. */
+	private static final int TAKEN_DOWN = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
 	private record Carried(BlockPos offset, BlockState state, CompoundTag kept) {}
 
@@ -225,15 +244,19 @@ public final class Geode {
 	/**
 	 * Set down in a hollow already cut what was taken up from another, and bring whatever was living
 	 * or hanging there. A block that would land on a neighbour's building or on somebody standing
-	 * there drops as items instead.
+	 * there is packed into barrels in the room instead, with whatever was in it.
+	 *
+	 * @return how many barrels that took
 	 */
-	public static void setDown(ServerLevel level, Load load, BlockPos to) {
+	public static int setDown(ServerLevel level, Load load, Pocket.Site room) {
+		BlockPos to = room.centre();
+		List<ItemStack> homeless = new java.util.ArrayList<>();
 		for (Carried piece : load.pieces) {
 			BlockPos dst = to.offset(piece.offset());
 			BlockEntity moved = piece.kept() == null ? null
 				: BlockEntity.loadStatic(dst, piece.state(), piece.kept(), level.registryAccess());
 			if (inTheWay(level, dst, piece.state())) {
-				dropCarried(level, dst, piece.state(), moved);
+				homeless.addAll(packed(level, dst, piece.state(), moved));
 				continue;
 			}
 			level.setBlock(dst, piece.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -246,6 +269,7 @@ public final class Geode {
 			entity.teleportTo(level, entity.getX() + shift.getX(), entity.getY() + shift.getY(),
 				entity.getZ() + shift.getZ(), Set.of(), entity.getYRot(), entity.getXRot(), false);
 		}
+		return pack(level, homeless, room);
 	}
 
 	/**
@@ -258,14 +282,61 @@ public final class Geode {
 			&& !level.getEntitiesOfClass(Player.class, new AABB(dst)).isEmpty();
 	}
 
-	/** A carried block that had nowhere to land, dropped as items where it would have gone, contents and all. */
-	private static void dropCarried(ServerLevel level, BlockPos dst, BlockState state, BlockEntity kept) {
+	/** A carried block that had nowhere to land, as items: the block itself, whole, and what was in it. */
+	private static List<ItemStack> packed(ServerLevel level, BlockPos dst, BlockState state, BlockEntity kept) {
+		ItemStack gentle = new ItemStack(Items.NETHERITE_PICKAXE);
+		gentle.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+		List<ItemStack> items = new java.util.ArrayList<>(Block.getDrops(state, level, dst, kept, null, gentle));
 		// A shulker box carries its contents inside its own item; anything else spills them.
-		if (kept instanceof net.minecraft.world.Container container
-				&& !(kept instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity)) {
-			net.minecraft.world.Containers.dropContents(level, dst, container);
+		if (kept instanceof Container container && !(kept instanceof ShulkerBoxBlockEntity)) {
+			for (int slot = 0; slot < container.getContainerSize(); slot++) items.add(container.removeItemNoUpdate(slot));
 		}
-		Block.dropResources(state, level, dst, kept);
+		items.removeIf(ItemStack::isEmpty);
+		return items;
+	}
+
+	/** Stand as many barrels about the room as these items need. Only what no barrel finds a place for falls to the floor. */
+	private static int pack(ServerLevel level, List<ItemStack> items, Pocket.Site room) {
+		int barrels = 0;
+		java.util.ArrayDeque<ItemStack> left = new java.util.ArrayDeque<>(items);
+		while (!left.isEmpty()) {
+			SimpleContainer load = new SimpleContainer(BARREL);
+			while (!left.isEmpty() && load.canAddItem(left.peek())) {
+				ItemStack over = load.addItem(left.poll());
+				if (!over.isEmpty()) left.push(over);
+			}
+			BlockPos at = placeFor(level, room);
+			if (at == null) {
+				Containers.dropContents(level, room.arrival(), load);
+				continue;
+			}
+			level.setBlock(at, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Block.UPDATE_CLIENTS);
+			if (level.getBlockEntity(at) instanceof BarrelBlockEntity barrel) {
+				// Named first: taking on components takes on their contents too, which here are none.
+				barrel.applyComponents(DataComponentMap.EMPTY, DataComponentPatch.builder()
+					.set(DataComponents.CUSTOM_NAME, Component.literal("From where the geodes met")).build());
+				for (int slot = 0; slot < BARREL; slot++) barrel.setItem(slot, load.getItem(slot));
+			}
+			barrels++;
+		}
+		return barrels;
+	}
+
+	/** Open air in this room with something to stand on, lowest and then nearest the middle first, clear of the way in. */
+	private static BlockPos placeFor(ServerLevel level, Pocket.Site room) {
+		int r = Pocket.INNER_RADIUS;
+		BlockPos centre = room.centre(), best = null;
+		double least = Double.MAX_VALUE;
+		for (BlockPos at : BlockPos.betweenClosed(centre.offset(-r, -r, -r), centre.offset(r, r, r))) {
+			if (!room.insideHollow(at) || at.closerThan(room.door(), 3) || at.closerThan(room.arrival(), 2)) continue;
+			double far = (at.getY() - centre.getY() + r) * 1000.0 + at.distSqr(centre);
+			if (far >= least || !level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir()) continue;
+			if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) continue;
+			if (!level.getEntitiesOfClass(Player.class, new AABB(at)).isEmpty()) continue;
+			best = at.immutable();
+			least = far;
+		}
+		return best;
 	}
 
 	/**
